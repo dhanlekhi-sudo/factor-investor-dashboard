@@ -491,7 +491,8 @@
       badge.textContent = selCount;
     }
     const n = activeCount();
-    $("#clearAll").hidden = n === 0;
+    $("#clearAll").disabled = n === 0;
+    $("#clearCount").textContent = n ? `(${n})` : "";
     const fc = $("#filterCount");
     fc.hidden = n === 0;
     fc.textContent = n;
@@ -580,10 +581,12 @@
         for (const v of st.sel[f.id]) chips.push({ k: f.label + (all ? " (all)" : ""), v, clear: { sel: f.id, v } });
       }
     }
-    chipsEl.innerHTML = chips.map((c, i) => `<span class="fchip"><span class="k">${esc(c.k)}:</span> ${esc(c.v)}<button data-chip="${i}" aria-label="Remove ${esc(c.k)} ${esc(c.v)}">${ICON.x}</button></span>`).join("");
+    chipsEl.innerHTML = chips.map((c, i) => `<span class="fchip"><span class="k">${esc(c.k)}:</span> ${esc(c.v)}<button data-chip="${i}" aria-label="Remove ${esc(c.k)} ${esc(c.v)}">${ICON.x}</button></span>`).join("") +
+      (chips.length ? '<button class="text-btn chips-clear" data-clear-all="1">Clear all</button>' : "");
     chipsEl._chips = chips;
   }
   chipsEl.addEventListener("click", (e) => {
+    if (e.target.closest("[data-clear-all]")) { clearAll(); return; }
     const b = e.target.closest("[data-chip]");
     if (!b) return;
     const c = chipsEl._chips[+b.dataset.chip].clear;
@@ -602,10 +605,14 @@
     if (lbl) lbl.textContent = S().range[id] ? S().range[id] : "Any";
   }
 
+  // Back to the default table: no filters or search, default sort and default columns.
   function clearAll() {
     const st = S();
-    st.search = ""; st.tokens = []; st.sel = {}; st.mode = {}; st.range = {}; st.radio = {};
+    st.search = ""; st.tokens = []; st.sel = {}; st.mode = {}; st.range = {}; st.radio = {}; st.showAll = {};
+    st.sort = { ...cfg().sort };
+    st.cols = new Set(cfg().cols.filter((c) => !c.hidden).map((c) => c.key));
     searchEl.value = "";
+    closeCols();
     renderFilters();
     update();
   }

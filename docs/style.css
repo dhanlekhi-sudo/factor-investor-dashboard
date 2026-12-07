@@ -183,6 +183,16 @@ svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width:
 .kbd { font: 11px var(--font); color: var(--muted); border: 1px solid var(--line); border-radius: 5px; padding: 0 5px; line-height: 16px; }
 
 .filters-head { display: flex; align-items: center; justify-content: space-between; padding: 6px 18px 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.clear-btn {
+  display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 9px; border-radius: 7px;
+  font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none;
+  color: var(--chip-sector-ink); background: var(--chip-sector-bg); transition: background 0.2s, color 0.2s, opacity 0.2s;
+}
+.clear-btn:hover:not(:disabled) { filter: brightness(0.96); }
+.clear-btn:disabled { color: var(--muted); background: transparent; opacity: 0.55; cursor: default; }
+.clear-btn svg { width: 11px; height: 11px; stroke-width: 2.2; }
+.clear-n { font-variant-numeric: tabular-nums; }
+.chips-clear { height: 26px; padding: 0 8px; }
 .text-btn { color: var(--accent); font-size: 12.5px; font-weight: 500; padding: 2px 4px; border-radius: 6px; text-transform: none; letter-spacing: 0; }
 .text-btn:hover { background: var(--hover); }
 

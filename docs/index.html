@@ -55,7 +55,10 @@
 
       <div class="filters-head">
         <span>Filters</span>
-        <button id="clearAll" class="text-btn" hidden>Clear all</button>
+        <button id="clearAll" class="clear-btn" disabled title="Clear filters and search, and go back to the default table">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+          <span>Clear filters</span><span id="clearCount" class="clear-n"></span>
+        </button>
       </div>
       <div id="filters" class="filters"></div>
 
