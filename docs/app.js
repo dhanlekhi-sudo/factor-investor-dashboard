@@ -340,7 +340,7 @@
     const cfg = VIEWS[v];
     return {
       search: "", tokens: [], sel: {}, mode: {}, range: {}, radio: {}, showAll: {},
-      closed: Object.fromEntries(cfg.filters.filter((f) => f.closed).map((f) => [f.id, true])),
+      closed: Object.fromEntries(cfg.filters.map((f) => [f.id, true])), // every filter group starts minimized
       sort: { ...cfg.sort },
       cols: new Set(cfg.cols.filter((c) => !c.hidden).map((c) => c.key)),
     };
