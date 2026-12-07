@@ -177,7 +177,7 @@
     for (const c of DATA.contacts) {
       c._firm = firmsById.get(c["Firm ID"]) || null;
       c._email = emailGroup(c);
-      c._hay = fold([c["Full Name"], c.Title, c.Firm, c.City, c["Deal Examples"], c["Latest Deal"], c["Role Type"]].join(" "));
+      c._hay = fold([c["Full Name"], c.Title, c.Firm, c.City, c["Deal Examples"], c["Latest Deal"], c["Role Type"], c.Email].join(" "));
       group(contactsByFirm, c["Firm ID"], c);
     }
     for (const d of DATA.deals) {
@@ -212,12 +212,11 @@
     if (!(f["Deals Checked"] >= 5) || p == null) return dash("Fewer than 5 recent deals checked");
     return `<span class="meter"><span class="num">${esc(p)}%</span><span class="meter-track"><span class="meter-fill" data-w="${esc(p)}"></span></span></span>`;
   };
+  const EMAIL_OK = /^[^\s@<>"']+@[^\s@<>"']+\.[A-Za-z]{2,}$/;
+  const mailLink = (e) => (e && EMAIL_OK.test(e) ? `<a class="mail" href="mailto:${esc(e)}">${esc(e)}</a>` : esc(e || ""));
+  const EMAIL_NOTE = { "Verified email": "verified", "Email from Monday CRM": "from Monday CRM", "Email to double-check": "check" };
   const emailCell = (c) =>
-    ({
-      "Verified email": '<span class="tag yes">On file · verified</span>',
-      "Email from Monday CRM": '<span class="tag t2">On file · from Monday</span>',
-      "Email to double-check": '<span class="tag b3">On file · check</span>',
-    })[c._email] || dash("No email on file");
+    c.Email ? `${mailLink(c.Email)}<div class="cell-sub">${esc(EMAIL_NOTE[c._email] || "")}</div>` : dash("No email on file");
 
   // ---------- Views: columns, filters, summary tiles ----------
   const VIEWS = {
@@ -283,7 +282,7 @@
         { key: "Firm", label: "Firm", w: 190, min: 130, html: (c) => firmLink(c["Firm ID"], c.Firm) },
         { key: "Contact Score", label: "Score", w: 145, min: 132, tip: "Contact Score 0-100: how good this person is to reach out to.", html: (c) => pill(c["Contact Score"], c["Contact Score Band"]) },
         { key: "Role Type", label: "Role", w: 140, hidden: true },
-        { key: "_email", label: "Email", w: 165, min: 120, html: emailCell, sort: (c) => EMAIL_ORDER.indexOf(c._email) },
+        { key: "Email", label: "Email", w: 230, min: 160, html: emailCell, sort: (c) => c.Email || null },
         { key: "Deals Led (since Aug 2025)", label: "Deals led", w: 90, min: 78, r: true, tip: "Deals this person led since Aug 2025 (Crunchbase).", html: (c) => num(c["Deals Led (since Aug 2025)"]) },
         { key: "Deal Examples", label: "Deal examples", w: 220, hidden: true, clamp: 2 },
         { key: "_firmScore", label: "Firm score", w: 145, min: 112, html: (c) => (c._firm ? pill(c._firm["Firm Score"], c._firm["Firm Score Band"]) : dash()), sort: (c) => (c._firm ? c._firm["Firm Score"] : null) },
@@ -715,6 +714,7 @@
   });
 
   tbody.addEventListener("click", (e) => {
+    if (e.target.closest("a")) return;
     const firmBtn = e.target.closest("[data-firm]");
     if (firmBtn) {
       e.stopPropagation();
@@ -863,7 +863,7 @@
       `<div class="dl-sep"></div>
       <button class="opt" role="checkbox" aria-checked="${dl.useFilters && anyFilters}" data-dl-filters="1"${anyFilters ? "" : " disabled"}>
         <span class="box">${ICON.check}</span><span class="lbl">Use my filters${anyFilters ? "" : " (none set)"}</span></button>
-      <p class="pop-note">Emails are not included.</p>
+      <p class="pop-note">Contacts include emails, so keep downloaded files within Factor.</p>
       <button class="btn-primary dl-go"${dl.pick.size ? "" : " disabled"}>${dl.pick.size ? `Download ${dl.pick.size} ${dl.pick.size === 1 ? "tab" : "tabs"}` : "Pick at least one tab"}</button>`;
   }
   function closeDl() { dlPop.hidden = true; dlBtn.setAttribute("aria-expanded", "false"); }
@@ -980,6 +980,13 @@
   }
 
   sheetBody.addEventListener("click", (e) => {
+    const cp = e.target.closest("[data-copy]");
+    if (cp) {
+      e.stopPropagation();
+      const done = () => { cp.textContent = "Copied"; setTimeout(() => { cp.textContent = "Copy"; }, 1500); };
+      if (navigator.clipboard) navigator.clipboard.writeText(cp.dataset.copy).then(done, () => { cp.textContent = "Select and copy"; });
+      return;
+    }
     const b = e.target.closest("[data-open]");
     if (!b) return;
     const [kind, idx] = b.dataset.open.split(":");
@@ -1051,7 +1058,7 @@
         fact("Factor fit share", f["Deals Checked"] >= 5 && f["Factor Fit Share %"] != null ? `${esc(f["Factor Fit Share %"])}%` : ""),
         fact("Industrial share", f["Deals Checked"] >= 5 && f["Industrial Share %"] != null ? `${esc(f["Industrial Share %"])}%` : ""),
         fact("In Monday CRM", esc(f["In Monday CRM"])),
-        fact("General contact", gc ? (gcUrl ? `<a href="${esc(gcUrl)}" target="_blank" rel="noopener noreferrer">Contact form</a>` : esc(gc)) : ""),
+        fact("General contact", gc ? (EMAIL_OK.test(gc) ? mailLink(gc) : gcUrl ? `<a href="${esc(gcUrl)}" target="_blank" rel="noopener noreferrer">Contact form</a>` : esc(gc)) : ""),
       ].join("");
       const chips = (f._sectors.length || f._tags.length) ? `${f._sectors.length ? tags(f._sectors) : ""}${f._tags.length ? `<div class="tags tags-gap">${f._tags.map((t) => `<span class="tag t2">${esc(t)}</span>`).join("")}</div>` : ""}` : "";
       const funds = [
@@ -1072,7 +1079,7 @@
         ${section("Sectors and focus", chips)}
         ${section("About", f.Description ? `<p class="d-text">${esc(f.Description)}</p>` : "")}
         ${section("What they fund", funds ? `<div class="d-stack">${funds}</div>` : "")}
-        ${section(`People (${people.length})`, listHtml(people, "contact", (c) => `<span class="list-main"><span class="list-title">${esc(c["Full Name"])}</span><span class="list-sub">${esc(c.Title || c["Role Type"] || "Title not listed")}</span></span>${pill(c["Contact Score"], c["Contact Score Band"])}`))}
+        ${section(`People (${people.length})`, listHtml(people, "contact", (c) => `<span class="list-main"><span class="list-title">${esc(c["Full Name"])}</span><span class="list-sub">${esc(c.Title || c["Role Type"] || "Title not listed")}${c.Email ? ` · ${esc(c.Email)}` : ""}</span></span>${pill(c["Contact Score"], c["Contact Score Band"])}`))}
         ${section(`Recent deals (${deals.length})`, listHtml(deals, "deal", (d) => `<span class="list-main"><span class="list-title">${esc(d.Company)}</span><span class="list-sub">${esc(fmtDate(d["Deal Date"]))}${d._sectors.length ? " · " + esc(d._sectors.join(", ")) : ""}</span></span>${d["Clean Economy?"] === "Yes" ? '<span class="tag yes">Clean</span>' : ""}`, 25))}
         ${section("Maritime", maritime)}
         ${section("Sources and research", `<p class="d-text d-small">${esc(researchGroup(f["Research Status"]))}${f.Sources ? ` · ${esc(f.Sources)}` : ""}</p>`)}`;
@@ -1082,7 +1089,7 @@
       const f = c._firm;
       const facts = [
         fact("Role", esc(c["Role Type"])),
-        fact("Email", c._email === "No email on file" ? "None on file" : `On file (${esc(c["Email Status"] || "status unknown")})`),
+        fact("Email", c.Email ? `${mailLink(c.Email)} <button class="copy-btn" data-copy="${esc(c.Email)}">Copy</button><div class="cell-sub">${esc(c["Email Status"] || "")}</div>` : "None on file"),
         fact("Deals led since Aug 2025", c["Deals Led (since Aug 2025)"] != null ? fmt(c["Deals Led (since Aug 2025)"]) : "0"),
         fact("Latest deal", esc(c["Latest Deal"])),
         fact("City", esc(c.City)),
@@ -1096,8 +1103,7 @@
         ${section("Contact score", scoreCard(c["Contact Score"], c["Contact Score Band"], c["Contact Score Breakdown"]))}
         ${section("Key facts", `<div class="facts">${facts}</div>`)}
         ${section("Deal examples", c["Deal Examples"] ? `<p class="d-text">${esc(c["Deal Examples"])}</p>` : "")}
-        ${section("Firm", f ? `<div class="list"><button class="list-item" data-open="firm:${esc(f["Firm ID"])}"><span class="list-main"><span class="list-title">${esc(f.Firm)}</span><span class="list-sub">${esc(f["Investor Category"] || "")}</span></span>${pill(f["Firm Score"], f["Firm Score Band"])}${ICON.chevR}</button></div>` : "")}
-        <div class="d-section"><div class="note">${ICON.info}<span>Email addresses are kept off this site to protect people's privacy. Ask Factor for contact details.</span></div></div>`;
+        ${section("Firm", f ? `<div class="list"><button class="list-item" data-open="firm:${esc(f["Firm ID"])}"><span class="list-main"><span class="list-title">${esc(f.Firm)}</span><span class="list-sub">${esc(f["Investor Category"] || "")}</span></span>${pill(f["Firm Score"], f["Firm Score Band"])}${ICON.chevR}</button></div>` : "")}`;
     },
 
     deal(d) {
@@ -1132,9 +1138,9 @@
       ["What do “Any” and “All” mean?", "Some groups (sectors, focus, stage) have an Any / All switch. Any shows rows that match at least one tick. All shows only rows that match every tick, for example firms that fund both Energy Storage and Materials."],
       ["How do I see everything about one firm?", "Click its row. A panel opens with the score breakdown, key facts, its people and its recent deals. Click a person or a deal to go deeper, and Back to return. In the Contacts and Deals tables, click a firm name to jump straight to that firm."],
       ["Is there a quick walkthrough?", "Yes. Press “Take the tour” at the bottom left (or at the top of this panel). It highlights each part of the dashboard with a short note. Use Next and Back, or the arrow keys."],
-      ["Can I download the data?", "Yes. Press Download at the top and tick the tabs you want (Firms, Contacts, Deals). Each one becomes its own page in one Excel file. The panel shows how many rows each tab has and which filters are on; untick “Use my filters” to download the full tables. Emails are not included."],
+      ["Can I download the data?", "Yes. Press Download at the top and tick the tabs you want (Firms, Contacts, Deals). Each one becomes its own page in one Excel file. The panel shows how many rows each tab has and which filters are on; untick “Use my filters” to download the full tables. Contacts include emails, so keep downloaded files within Factor."],
       ["Can I change the columns or the order?", "Yes. Use Columns at the top right to show or hide columns. Click a column title to sort by it, and click again to flip the order."],
-      ["Where are the email addresses?", "They are kept off this site on purpose, to protect people's privacy. “On file” means Factor has an email for that person. Ask Factor for the contact details."],
+      ["Where are the email addresses?", "In the Contacts table, in each firm's People list and on each person's panel. Click an email to write to them, or press Copy. Under each email: “verified” means Apollo checked it, “from Monday CRM” means it came from Factor's CRM, “check” means it needs a second look."],
       ["Is the data safe?", "Yes. The data is locked with AES-256 encryption and only opens in your browser with the password. Nothing you do here is sent anywhere, and nothing is saved on your device unless you press Download. The page locks itself after 30 minutes without use, or when you press Lock. Please keep the password within Factor."],
       ["Where does the data come from?", "The Elemental and CTVC investor lists, Factor's Monday CRM, a maritime investor list, Crunchbase (funds, deal counts, deals, partners, industries), Apollo (email checks) and each firm's own website."],
     ];

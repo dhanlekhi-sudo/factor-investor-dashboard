@@ -1,8 +1,8 @@
 """Export the investor raw dataset to build/data.json for the dashboard.
 
-Safety rules applied here (before anything is locked):
-- Personal emails are removed. Only "Email on file: Yes/No" and the email status stay.
-- Any other value that looks like an email address is replaced with "[email hidden]".
+What goes in (everything is encrypted with the password before it leaves this computer):
+- Contacts keep their email addresses (Dhan, Dec 6: "put emails on the dashboard"), plus "Email on file" and the email status.
+- Firms keep their general contact (often an info@ email).
 - Internal CRM fields (Monday IDs, outreach status, last contact) are left out.
 - The Matches tab (client startup work) is left out.
 
@@ -23,11 +23,10 @@ ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_XLSX = ROOT.parent / "investor-contacts" / "master" / "Factor-Investor-Raw-Dataset.xlsx"
 OUT = ROOT / "build" / "data.json"
 
-EMAIL_RE = re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}")
 
 DROP = {
     "Firms": {"Monday Org ID", "Monday Cap ID", "Monday Status"},
-    "Contacts": {"Email", "Monday Contact ID", "Monday Response Status", "Monday Last Contact"},
+    "Contacts": {"Monday Contact ID", "Monday Response Status", "Monday Last Contact"},
     "Deals": set(),
 }
 
@@ -44,7 +43,7 @@ def clean(value):
         value = value.strip()
         if not value:
             return None
-        return EMAIL_RE.sub("[email hidden]", value)
+        return value
     return value
 
 
@@ -78,9 +77,6 @@ def main() -> None:
 
     firms = []
     for r in firms_raw:
-        gc = r.get("General Contact")
-        if isinstance(gc, str) and "@" in gc:
-            r["General Contact"] = "Email on file (hidden here)"
         in_monday = r.get("In Monday")
         r["In Monday CRM"] = "No" if (in_monday in (None, "New")) else "Yes"
         rec = {k: clean(v) for k, v in r.items() if k not in DROP["Firms"]}
@@ -95,11 +91,7 @@ def main() -> None:
     deals = [{k: clean(v) for k, v in r.items()} for r in deals_raw]
     glossary = [{k: clean(v) for k, v in r.items()} for r in glossary_raw]
 
-    # Final guard: no email address may survive anywhere in the export.
-    blob = json.dumps({"f": firms, "c": contacts, "d": deals, "g": glossary}, ensure_ascii=False)
-    leftovers = EMAIL_RE.findall(blob)
-    if leftovers:
-        sys.exit(f"STOP: {len(leftovers)} email-like values still in the export, e.g. {leftovers[:3]}")
+    n_email = sum(1 for c in contacts if c.get("Email"))
 
     data = {
         "asOf": as_of,
@@ -112,7 +104,7 @@ def main() -> None:
     OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(
         f"Exported {len(firms):,} firms, {len(contacts):,} contacts, {len(deals):,} deals, "
-        f"{len(glossary)} glossary rows (as of {as_of}). Emails removed. -> {OUT.relative_to(ROOT)}"
+        f"{len(glossary)} glossary rows (as of {as_of}). {n_email:,} contact emails included. -> {OUT.relative_to(ROOT)}"
     )
 
 

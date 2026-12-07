@@ -20,8 +20,8 @@ const OUT = process.env.ENC_OUT || join(ROOT, "docs", "data.enc"); // ENC_OUT: f
 const ITERATIONS = 600_000;
 
 const password = process.env.DASHBOARD_PASSWORD || "";
-if (password.length < 16) {
-  console.error("STOP: DASHBOARD_PASSWORD is missing or shorter than 16 characters (set it in .env.local).");
+if (password.length < 10) { // Dhan chose a 10-character password (Dec 6); longer is safer
+  console.error("STOP: DASHBOARD_PASSWORD is missing or shorter than 10 characters (set it in .env.local).");
   process.exit(1);
 }
 
