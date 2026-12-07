@@ -270,6 +270,23 @@ svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width:
 .popover .pop-title { padding: 6px 8px 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 @keyframes pop { from { opacity: 0; transform: scale(0.96) translateY(-4px); } to { opacity: 1; transform: none; } }
 
+.dl-wrap { position: relative; }
+.dl-pop { width: 330px; }
+.pop-sub { margin: 0 8px 6px; font-size: 12px; color: var(--muted); }
+.dl-opt { align-items: flex-start; padding: 8px; }
+.dl-opt .box { margin-top: 2px; }
+.dl-main { display: grid; gap: 1px; min-width: 0; flex: 1; }
+.dl-name { font-weight: 600; color: var(--text); }
+.dl-meta { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.dl-filters { font-size: 11.5px; color: var(--muted); overflow-wrap: anywhere; }
+.dl-filters.on { color: var(--b2-ink); font-weight: 500; }
+.dl-sep { height: 1px; background: var(--line-2); margin: 6px 8px; }
+.pop-note { margin: 4px 8px 8px; font-size: 11.5px; color: var(--muted); }
+.dl-go { display: block; width: calc(100% - 16px); margin: 0 8px 6px; height: 36px; }
+.dl-go:disabled { opacity: 0.45; cursor: default; }
+.dl-go.busy { opacity: 0.6; cursor: progress; }
+.opt:disabled { opacity: 0.5; cursor: default; }
+
 /* Summary tiles */
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
 .stat {
@@ -425,6 +442,37 @@ button.list-item:hover { background: var(--hover); }
 @media (prefers-color-scheme: dark) { .note { background: rgba(235, 227, 68, 0.1); color: #E8E07A; } }
 .note svg { width: 14px; height: 14px; margin-top: 2px; }
 
+/* Guided tour */
+.tour-btn { margin-bottom: 2px; }
+.tour-ic { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--navy); color: #fff; }
+.tour-ic svg { width: 11px; height: 11px; fill: currentColor; stroke: none; }
+@media (prefers-color-scheme: dark) { .tour-ic { background: var(--accent); color: var(--accent-ink); } }
+.help-tour { display: block; margin: 2px 16px 4px; padding: 9px 12px; width: calc(100% - 32px); text-align: left; border-radius: 10px; background: var(--chip-sector-bg); color: var(--chip-sector-ink); font-weight: 600; font-size: 13px; }
+.help-tour:hover { filter: brightness(0.97); }
+.tour { position: fixed; inset: 0; z-index: 60; opacity: 0; transition: opacity 0.25s var(--ease); }
+.tour.on { opacity: 1; }
+.tour-spot {
+  position: fixed; border-radius: 12px; pointer-events: none;
+  box-shadow: 0 0 0 9999px rgba(4, 34, 54, 0.55), 0 0 0 2px var(--green);
+  transition: top 0.4s var(--ease), left 0.4s var(--ease), width 0.4s var(--ease), height 0.4s var(--ease);
+}
+.tour-card {
+  position: fixed; width: min(340px, calc(100vw - 24px)); padding: 16px 16px 12px; border-radius: 16px;
+  background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-lg);
+  transition: top 0.4s var(--ease), left 0.4s var(--ease);
+}
+.tour-step { font-size: 11.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--green-dark); }
+@media (prefers-color-scheme: dark) { .tour-step { color: var(--green); } }
+.tour-title { margin: 2px 0 4px; font-family: var(--font-display); font-size: 17px; font-weight: 700; color: var(--text); }
+.tour-text { margin: 0; color: var(--text-2); font-size: 13.5px; }
+.tour-dots { display: flex; gap: 5px; margin: 12px 0 10px; }
+.tour-dots span { width: 6px; height: 6px; border-radius: 3px; background: var(--line); transition: width 0.3s var(--ease), background 0.3s; }
+.tour-dots span.on { width: 18px; background: var(--accent); }
+.tour-actions { display: flex; align-items: center; gap: 8px; }
+.tour-actions .btn-secondary { height: 34px; }
+.tour-actions .btn-secondary:disabled { opacity: 0.4; cursor: default; }
+.tour-next { height: 34px; padding: 0 16px; }
+
 /* Help */
 .help-search { margin: 4px 16px 6px; }
 .help-body { padding-top: 6px; }
@@ -451,7 +499,7 @@ button.list-item:hover { background: var(--hover); }
   .topbar .filters-open { display: inline-flex; }
   .main { padding: 12px 16px 16px; }
   .kbd { display: none; }
-  #lockBtn span, #colsBtn span { display: none; }
+  #lockBtn span, #colsBtn span, #dlBtn span { display: none; }
   .segmented button { padding: 6px 12px; }
 }
 @media (max-width: 520px) {

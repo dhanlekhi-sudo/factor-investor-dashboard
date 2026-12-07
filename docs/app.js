@@ -354,17 +354,18 @@
   const S = () => state[state.view];
   const cfg = () => VIEWS[state.view];
 
-  function rowVals(row, f) {
+  function rowVals(row, f, v = state.view) {
     const cache = row._fv || (row._fv = {});
-    const k = state.view + ":" + f.id;
+    const k = v + ":" + f.id;
     if (!(k in cache)) cache[k] = toArr(f.get(row));
     return cache[k];
   }
 
-  function passes(row, skipId) {
-    const st = S();
+  function passes(row, skipId, v = state.view) {
+    const st = state[v];
+    if (!st) return true;
     for (const t of st.tokens) if (!row._hay.includes(t)) return false;
-    for (const f of cfg().filters) {
+    for (const f of VIEWS[v].filters) {
       if (f.id === skipId) continue;
       if (f.type === "range") {
         const m = st.range[f.id];
@@ -375,7 +376,7 @@
       } else {
         const sel = st.sel[f.id];
         if (!sel || !sel.size) continue;
-        const vals = rowVals(row, f);
+        const vals = rowVals(row, f, v);
         if (st.mode[f.id] === "all") {
           for (const s of sel) if (!vals.includes(s)) return false;
         } else if (!vals.some((x) => sel.has(x))) return false;
@@ -639,12 +640,13 @@
 
   const visibleCols = () => cfg().cols.filter((c) => c.fixed || S().cols.has(c.key));
 
-  function sortRows() {
-    const { key, dir } = S().sort;
-    const col = cfg().cols.find((c) => c.key === key);
+  function sortRows() { sortList(rows); }
+  function sortList(list, v = state.view) {
+    const { key, dir } = (state[v] && state[v].sort) || VIEWS[v].sort;
+    const col = VIEWS[v].cols.find((c) => c.key === key);
     const get = (col && col.sort) || ((r) => r[key]);
     const mul = dir === "asc" ? 1 : -1;
-    rows.sort((a, b) => {
+    return list.sort((a, b) => {
       const x = get(a), y = get(b);
       const xb = x == null || x === "", yb = y == null || y === "";
       if (xb || yb) return xb && yb ? 0 : xb ? 1 : -1;
@@ -752,7 +754,8 @@
       searchEl.select();
     }
     if (e.key === "Escape") {
-      if (!colsPop.hidden) closeCols();
+      if (!dlPop.hidden) closeDl();
+      else if (!colsPop.hidden) closeCols();
       else if (helpEl.classList.contains("on") || sheetEl.classList.contains("on")) closeSheets();
       else if (sidebar.classList.contains("on")) closeSidebar();
     }
@@ -777,6 +780,7 @@
     searchEl.value = S().search;
     searchEl.placeholder = cfg().search;
     closeCols();
+    closeDl();
     const go = () => { renderFilters(); update(); grid.classList.remove("fading"); };
     if (first) go();
     else { grid.classList.add("fading"); setTimeout(go, 160); }
@@ -795,7 +799,7 @@
   function closeCols() { colsPop.hidden = true; colsBtn.setAttribute("aria-expanded", "false"); }
   colsBtn.addEventListener("click", (e) => {
     e.stopPropagation();
-    if (colsPop.hidden) { renderCols(); colsPop.hidden = false; colsBtn.setAttribute("aria-expanded", "true"); }
+    if (colsPop.hidden) { closeDl(); renderCols(); colsPop.hidden = false; colsBtn.setAttribute("aria-expanded", "true"); }
     else closeCols();
   });
   colsPop.addEventListener("click", (e) => {
@@ -809,6 +813,115 @@
     renderTable();
   });
   document.addEventListener("click", (e) => { if (!colsPop.hidden && !e.target.closest(".col-wrap")) closeCols(); });
+
+  // ---------- Download Excel ----------
+  const dlBtn = $("#dlBtn");
+  const dlPop = $("#dlPop");
+  const VIEW_ORDER = ["firms", "contacts", "deals"];
+  const VIEW_LABEL = { firms: "Firms", contacts: "Contacts", deals: "Deals" };
+  const dl = { pick: new Set(), useFilters: true };
+
+  // Plain-English list of the filters someone has set on a table (empty = none).
+  function filterList(v) {
+    const st = state[v];
+    if (!st) return [];
+    const out = [];
+    if (st.search && st.search.trim()) out.push(`Search “${st.search.trim()}”`);
+    for (const f of VIEWS[v].filters) {
+      if (f.type === "range") { if (st.range[f.id] > 0) out.push(`${f.label} ${st.range[f.id]}+`); }
+      else if (f.type === "radio") {
+        const r = st.radio[f.id];
+        if (r && r !== f.def) out.push(`${f.label}: ${f.options.find((o) => o[0] === r)[1]}`);
+      } else if (st.sel[f.id] && st.sel[f.id].size) {
+        const all = st.mode[f.id] === "all" && st.sel[f.id].size > 1;
+        out.push(`${f.label}${all ? " (all of)" : ""}: ${[...st.sel[f.id]].join(", ")}`);
+      }
+    }
+    return out;
+  }
+  const exportList = (v) => {
+    const data = VIEWS[v].data();
+    return sortList(dl.useFilters ? data.filter((r) => passes(r, null, v)) : data.slice(), v);
+  };
+
+  function renderDl() {
+    const anyFilters = VIEW_ORDER.some((v) => filterList(v).length);
+    dlPop.innerHTML = `<div class="pop-title">Download Excel</div>
+      <p class="pop-sub">Tick the tabs you want. Each one becomes its own page in the file.</p>` +
+      VIEW_ORDER.map((v) => {
+        const fl = filterList(v);
+        const total = VIEWS[v].data().length;
+        const n = dl.useFilters && fl.length ? VIEWS[v].data().filter((r) => passes(r, null, v)).length : total;
+        const note = !fl.length ? "No filters: full table"
+          : dl.useFilters ? `Filters on: ${fl.join(" · ")}` : `Filters set but not used: ${fl.join(" · ")}`;
+        return `<button class="opt dl-opt" role="checkbox" aria-checked="${dl.pick.has(v)}" data-dl="${v}">
+          <span class="box">${ICON.check}</span>
+          <span class="dl-main"><span class="dl-name">${VIEW_LABEL[v]}</span>
+          <span class="dl-meta">${n === total ? `${fmt(total)} rows` : `${fmt(n)} of ${fmt(total)} rows`}</span>
+          <span class="dl-filters${fl.length && dl.useFilters ? " on" : ""}">${esc(note)}</span></span></button>`;
+      }).join("") +
+      `<div class="dl-sep"></div>
+      <button class="opt" role="checkbox" aria-checked="${dl.useFilters && anyFilters}" data-dl-filters="1"${anyFilters ? "" : " disabled"}>
+        <span class="box">${ICON.check}</span><span class="lbl">Use my filters${anyFilters ? "" : " (none set)"}</span></button>
+      <p class="pop-note">Emails are not included.</p>
+      <button class="btn-primary dl-go"${dl.pick.size ? "" : " disabled"}>${dl.pick.size ? `Download ${dl.pick.size} ${dl.pick.size === 1 ? "tab" : "tabs"}` : "Pick at least one tab"}</button>`;
+  }
+  function closeDl() { dlPop.hidden = true; dlBtn.setAttribute("aria-expanded", "false"); }
+  dlBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (!dlPop.hidden) return closeDl();
+    closeCols();
+    dl.pick = new Set([state.view]);
+    dl.useFilters = true;
+    renderDl();
+    dlPop.hidden = false;
+    dlBtn.setAttribute("aria-expanded", "true");
+  });
+  dlPop.addEventListener("click", async (e) => {
+    e.stopPropagation();
+    const b = e.target.closest("button");
+    if (!b || b.disabled) return;
+    if (b.dataset.dl) { dl.pick.has(b.dataset.dl) ? dl.pick.delete(b.dataset.dl) : dl.pick.add(b.dataset.dl); renderDl(); }
+    else if (b.dataset.dlFilters) { dl.useFilters = !dl.useFilters; renderDl(); }
+    else if (b.classList.contains("dl-go")) await downloadExcel(b);
+  });
+  document.addEventListener("click", (e) => { if (!dlPop.hidden && !e.target.closest(".dl-wrap")) closeDl(); });
+
+  async function downloadExcel(btn) {
+    if (!window.FactorXLSX) return;
+    const views = VIEW_ORDER.filter((v) => dl.pick.has(v));
+    btn.classList.add("busy");
+    btn.disabled = true;
+    try {
+      const sheets = views.map((v) => {
+        const list = exportList(v);
+        const keys = Object.keys(VIEWS[v].data()[0]).filter((k) => !k.startsWith("_"));
+        const widths = keys.map((k) => {
+          let w = k.length;
+          for (const r of list.slice(0, 40)) w = Math.max(w, String(r[k] ?? "").length);
+          return Math.max(10, Math.min(50, w + 2));
+        });
+        return { name: VIEW_LABEL[v], header: true, freeze: true, filter: true, widths, rows: [keys, ...list.map((r) => keys.map((k) => r[k] ?? ""))] };
+      });
+      const blob = await window.FactorXLSX.build(sheets);
+      const filtered = dl.useFilters && views.some((v) => filterList(v).length);
+      const now = new Date();
+      const day = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+      const name = `Factor-Investors-${views.map((v) => VIEW_LABEL[v]).join("-")}${filtered ? "-filtered" : ""}-${day}.xlsx`;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      closeDl();
+    } finally {
+      btn.classList.remove("busy");
+      btn.disabled = false;
+    }
+  }
 
   // ---------- Sheets (details + help) ----------
   const sheetEl = $("#sheet");
@@ -1018,9 +1131,11 @@
       ["How do I find the right investors?", "Tick boxes on the left to narrow the list. Ticks in the same group mean “any of these”. Ticks in different groups must all match. Use the search box for names, cities, sectors or companies (press / to jump to it). The tiles at the top are shortcuts: click one to filter by it."],
       ["What do “Any” and “All” mean?", "Some groups (sectors, focus, stage) have an Any / All switch. Any shows rows that match at least one tick. All shows only rows that match every tick, for example firms that fund both Energy Storage and Materials."],
       ["How do I see everything about one firm?", "Click its row. A panel opens with the score breakdown, key facts, its people and its recent deals. Click a person or a deal to go deeper, and Back to return. In the Contacts and Deals tables, click a firm name to jump straight to that firm."],
+      ["Is there a quick walkthrough?", "Yes. Press “Take the tour” at the bottom left (or at the top of this panel). It highlights each part of the dashboard with a short note. Use Next and Back, or the arrow keys."],
+      ["Can I download the data?", "Yes. Press Download at the top and tick the tabs you want (Firms, Contacts, Deals). Each one becomes its own page in one Excel file. The panel shows how many rows each tab has and which filters are on; untick “Use my filters” to download the full tables. Emails are not included."],
       ["Can I change the columns or the order?", "Yes. Use Columns at the top right to show or hide columns. Click a column title to sort by it, and click again to flip the order."],
       ["Where are the email addresses?", "They are kept off this site on purpose, to protect people's privacy. “On file” means Factor has an email for that person. Ask Factor for the contact details."],
-      ["Is the data safe?", "Yes. The data is locked with AES-256 encryption and only opens in your browser with the password. Nothing you do here is sent anywhere, and nothing is saved on your device. The page locks itself after 30 minutes without use, or when you press Lock. Please keep the password within Factor."],
+      ["Is the data safe?", "Yes. The data is locked with AES-256 encryption and only opens in your browser with the password. Nothing you do here is sent anywhere, and nothing is saved on your device unless you press Download. The page locks itself after 30 minutes without use, or when you press Lock. Please keep the password within Factor."],
       ["Where does the data come from?", "The Elemental and CTVC investor lists, Factor's Monday CRM, a maritime investor list, Crunchbase (funds, deal counts, deals, partners, industries), Apollo (email checks) and each firm's own website."],
     ];
     const extras = [
@@ -1078,6 +1193,87 @@
     setTimeout(() => sec.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
   }
   $("#helpBtn").addEventListener("click", () => openHelp());
+
+  // ---------- Guided tour ----------
+  const TOUR = [
+    { sel: ".segmented", title: "Three tables", text: "Switch between Firms, Contacts and Deals. Each table keeps its own filters." },
+    { sel: "#stats", title: "Quick totals", text: "These numbers update as you filter. Click a tile, like Active investors, to filter by it." },
+    { sel: "#sidebar .search", side: true, title: "Search", text: "Type a firm, person, city, sector or company. Press / on your keyboard to jump here." },
+    { sel: "#filters", side: true, title: "Filters", text: "Open a group and tick boxes. Ticks in one group mean “any of these”; ticks in different groups must all match. The ? explains each term." },
+    { sel: "#clearAll", side: true, title: "Clear filters", text: "One click takes you back to the full, default table." },
+    { sel: ".table-card", title: "The table", text: "Click a column title to sort. Click any row to see the score breakdown, the people and their recent deals." },
+    { sel: "#colsBtn", title: "Columns", text: "Show or hide columns, like Stage, Fund size or Factor fit share." },
+    { sel: "#dlBtn", title: "Download Excel", text: "Tick the tabs you want (Firms, Contacts, Deals) and get one Excel file, one page per tab. You can see which filters are on before you download." },
+    { sel: "#helpBtn", side: true, title: "Help & FAQ", text: "Every score, band and term explained, with a search box." },
+    { sel: "#lockBtn", title: "Lock", text: "Locks the page straight away. It also locks itself after 30 minutes without use." },
+  ];
+  const tourEl = $("#tour"), tourSpot = $("#tourSpot"), tourCard = $("#tourCard");
+  let tourAt = -1;
+  const isNarrow = () => matchMedia("(max-width: 860px)").matches;
+
+  function startTour() {
+    closeSheets(); closeCols(); closeDl();
+    tourAt = 0;
+    tourEl.hidden = false;
+    requestAnimationFrame(() => tourEl.classList.add("on"));
+    showTourStep();
+  }
+  function endTour() {
+    tourAt = -1;
+    tourEl.classList.remove("on");
+    setTimeout(() => { tourEl.hidden = true; }, 250);
+    if (isNarrow()) closeSidebar();
+  }
+  function showTourStep() {
+    const step = TOUR[tourAt];
+    if (isNarrow()) {
+      if (step.side) { sidebar.classList.add("on"); } else { sidebar.classList.remove("on"); }
+    }
+    $("#tourStep").textContent = `Step ${tourAt + 1} of ${TOUR.length}`;
+    $("#tourTitle").textContent = step.title;
+    $("#tourText").textContent = step.text;
+    $("#tourDots").innerHTML = TOUR.map((_, i) => `<span class="${i === tourAt ? "on" : ""}"></span>`).join("");
+    $("#tourBack").disabled = tourAt === 0;
+    $("#tourNext").textContent = tourAt === TOUR.length - 1 ? "Done" : "Next";
+    // wait for the sidebar slide (narrow screens) before measuring
+    setTimeout(placeTour, isNarrow() && step.side ? 420 : 30);
+  }
+  function placeTour() {
+    if (tourAt < 0) return;
+    const el = $(TOUR[tourAt].sel);
+    const r = el ? el.getBoundingClientRect() : null;
+    const vw = innerWidth, vh = innerHeight, pad = 6;
+    const card = tourCard.getBoundingClientRect();
+    if (!r || !r.width || r.right < 0 || r.left > vw) {
+      Object.assign(tourSpot.style, { top: `${vh / 2}px`, left: `${vw / 2}px`, width: "0px", height: "0px" });
+      Object.assign(tourCard.style, { top: `${Math.max(16, (vh - card.height) / 2)}px`, left: `${Math.max(16, (vw - card.width) / 2)}px` });
+      return;
+    }
+    const top = Math.max(4, r.top - pad), left = Math.max(4, r.left - pad);
+    const w = Math.min(vw - left - 4, r.width + pad * 2), h = Math.min(vh - top - 4, r.height + pad * 2);
+    Object.assign(tourSpot.style, { top: `${top}px`, left: `${left}px`, width: `${w}px`, height: `${h}px` });
+    // card: below, else above, else beside, else centred
+    let ct, cl;
+    if (top + h + 12 + card.height < vh) { ct = top + h + 12; cl = left; }
+    else if (top - 12 - card.height > 0) { ct = top - 12 - card.height; cl = left; }
+    else if (left + w + 12 + card.width < vw) { ct = top; cl = left + w + 12; }
+    else { ct = (vh - card.height) / 2; cl = (vw - card.width) / 2; }
+    cl = Math.min(Math.max(12, cl), vw - card.width - 12);
+    ct = Math.min(Math.max(12, ct), vh - card.height - 12);
+    Object.assign(tourCard.style, { top: `${ct}px`, left: `${cl}px` });
+  }
+  $("#tourNext").addEventListener("click", () => { if (tourAt >= TOUR.length - 1) endTour(); else { tourAt++; showTourStep(); } });
+  $("#tourBack").addEventListener("click", () => { if (tourAt > 0) { tourAt--; showTourStep(); } });
+  $("#tourSkip").addEventListener("click", endTour);
+  $("#tourBtn").addEventListener("click", startTour);
+  $("#helpTour").addEventListener("click", startTour);
+  window.addEventListener("resize", () => { if (tourAt >= 0) placeTour(); });
+  document.addEventListener("keydown", (e) => {
+    if (tourAt < 0) return;
+    if (e.key === "Escape") { e.stopImmediatePropagation(); endTour(); }
+    else if (e.key === "ArrowRight" || e.key === "Enter") { e.preventDefault(); $("#tourNext").click(); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); $("#tourBack").click(); }
+  }, true);
 
   // ---------- Mobile sidebar ----------
   function closeSidebar(keepScrim) {
