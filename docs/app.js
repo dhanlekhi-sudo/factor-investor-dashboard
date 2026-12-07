@@ -207,6 +207,11 @@
     if (!(f["Deals Checked"] >= 5) || p == null) return dash("Fewer than 5 recent deals checked");
     return `<span class="meter"><span class="num">${esc(p)}%</span><span class="meter-track"><span class="meter-fill" data-w="${esc(p)}"></span></span></span>`;
   };
+  const shareMeter = (f, key) => {
+    const p = f[key];
+    if (!(f["Deals Checked"] >= 5) || p == null) return dash("Fewer than 5 recent deals checked");
+    return `<span class="meter"><span class="num">${esc(p)}%</span><span class="meter-track"><span class="meter-fill" data-w="${esc(p)}"></span></span></span>`;
+  };
   const emailCell = (c) =>
     ({
       "Verified email": '<span class="tag yes">On file · verified</span>',
@@ -233,6 +238,7 @@
         { key: "Number of Investments", label: "Investments", w: 112, r: true, hidden: true, html: (f) => num(f["Number of Investments"]) },
         { key: "Clean-Economy Share %", label: "Clean-economy share", w: 150, r: true, hidden: true, tip: "Share of the firm's recent deals in clean-economy companies (5+ deals checked).", html: cleanShare, sort: (f) => (f["Deals Checked"] >= 5 ? f["Clean-Economy Share %"] : null) },
         { key: "Contacts", label: "Contacts", w: 90, min: 78, r: true, html: (f) => num(f.Contacts) },
+        { key: "Factor Fit Share %", label: "Factor fit share", w: 140, r: true, hidden: true, tip: "Share of recent deals in clean-economy or eco-friendly Factor-sector companies (5+ deals checked).", html: (f) => shareMeter(f, "Factor Fit Share %"), sort: (f) => (f["Deals Checked"] >= 5 ? f["Factor Fit Share %"] : null) },
         { key: "Fund Structure", label: "Fund structure", w: 170, hidden: true },
         { key: "AUM / Fund Size", label: "Fund size", w: 200, hidden: true, clamp: 2 },
         { key: "Latest Fund (Crunchbase)", label: "Latest fund", w: 150, hidden: true },
@@ -929,6 +935,7 @@
         fact("Investments", f["Number of Investments"] != null ? fmt(f["Number of Investments"]) : ""),
         fact("Recent deals checked", f["Deals Checked"] ? fmt(f["Deals Checked"]) : ""),
         fact("Clean-economy share", f["Deals Checked"] >= 5 && f["Clean-Economy Share %"] != null ? `${esc(f["Clean-Economy Share %"])}%` : ""),
+        fact("Factor fit share", f["Deals Checked"] >= 5 && f["Factor Fit Share %"] != null ? `${esc(f["Factor Fit Share %"])}%` : ""),
         fact("Industrial share", f["Deals Checked"] >= 5 && f["Industrial Share %"] != null ? `${esc(f["Industrial Share %"])}%` : ""),
         fact("In Monday CRM", esc(f["In Monday CRM"])),
         fact("General contact", gc ? (gcUrl ? `<a href="${esc(gcUrl)}" target="_blank" rel="noopener noreferrer">Contact form</a>` : esc(gc)) : ""),
@@ -1018,6 +1025,7 @@
     ];
     const extras = [
       ["Clean-economy share", "For firms where 5 or more recent deals were checked: the share of their last ~25 deals that went to clean-economy companies. Firms with fewer checked deals show a dash."],
+      ["Factor fit share", "Like clean-economy share, but also counts eco-friendly deals in Factor's sectors: EVs, charging, electric aviation and rail count as Mobility; plain aviation, logistics or oil and gas don't. This is the number the Firm Score uses when 5 or more deals were checked."],
       ["Industrial share", "Like clean-economy share, but for industrial companies (manufacturing, materials, heavy industry)."],
       ["Recent deals checked", "How many of the firm's recent deals (since Dec 2025) were looked up on Crunchbase."],
       ["Deal-leading partners", "People at the firm who personally led a deal since Aug 2025, according to Crunchbase."],
