@@ -1,0 +1,17 @@
+# Secrets: the dashboard password lives only here
+.env.local
+.env
+
+# Plain (unlocked) data never goes in the repo
+build/
+*.xlsx
+*.xls
+*.csv
+*.pdf
+
+# Junk
+.DS_Store
+node_modules/
+
+# Local tool settings
+.claude/

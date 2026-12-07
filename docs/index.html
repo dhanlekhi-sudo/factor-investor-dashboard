@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="color-scheme" content="light dark">
+  <title>Investor Database</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Cpath%20d%3D%27M49.1%2021.0L47.7%201.0L52.3%201.0L50.9%2021.0ZM53.7%2021.2L55.4%201.2L59.9%202.0L55.4%2021.5ZM58.2%2022.2L63.0%202.7L67.3%204.1L59.8%2022.7ZM62.4%2023.8L70.2%205.3L74.3%207.4L63.9%2024.5ZM66.4%2026.0L76.9%209.0L80.7%2011.7L67.7%2027.0ZM69.9%2028.9L83.0%2013.7L86.3%2017.0L71.1%2030.1ZM73.0%2032.3L88.3%2019.3L91.0%2023.1L74.0%2033.6ZM75.5%2036.1L92.6%2025.7L94.7%2029.8L76.2%2037.6ZM77.3%2040.2L95.9%2032.7L97.3%2037.0L77.8%2041.8ZM78.5%2044.6L98.0%2040.1L98.8%2044.6L78.8%2046.3ZM79.0%2049.1L99.0%2047.7L99.0%2052.3L79.0%2050.9ZM78.8%2053.7L98.8%2055.4L98.0%2059.9L78.5%2055.4ZM77.8%2058.2L97.3%2063.0L95.9%2067.3L77.3%2059.8ZM76.2%2062.4L94.7%2070.2L92.6%2074.3L75.5%2063.9ZM74.0%2066.4L91.0%2076.9L88.3%2080.7L73.0%2067.7ZM71.1%2069.9L86.3%2083.0L83.0%2086.3L69.9%2071.1ZM67.7%2073.0L80.7%2088.3L76.9%2091.0L66.4%2074.0ZM63.9%2075.5L74.3%2092.6L70.2%2094.7L62.4%2076.2ZM59.8%2077.3L67.3%2095.9L63.0%2097.3L58.2%2077.8ZM55.4%2078.5L59.9%2098.0L55.4%2098.8L53.7%2078.8ZM50.9%2079.0L52.3%2099.0L47.7%2099.0L49.1%2079.0ZM46.3%2078.8L44.6%2098.8L40.1%2098.0L44.6%2078.5ZM41.8%2077.8L37.0%2097.3L32.7%2095.9L40.2%2077.3ZM37.6%2076.2L29.8%2094.7L25.7%2092.6L36.1%2075.5ZM33.6%2074.0L23.1%2091.0L19.3%2088.3L32.3%2073.0ZM30.1%2071.1L17.0%2086.3L13.7%2083.0L28.9%2069.9ZM27.0%2067.7L11.7%2080.7L9.0%2076.9L26.0%2066.4ZM24.5%2063.9L7.4%2074.3L5.3%2070.2L23.8%2062.4ZM22.7%2059.8L4.1%2067.3L2.7%2063.0L22.2%2058.2ZM21.5%2055.4L2.0%2059.9L1.2%2055.4L21.2%2053.7ZM21.0%2050.9L1.0%2052.3L1.0%2047.7L21.0%2049.1ZM21.2%2046.3L1.2%2044.6L2.0%2040.1L21.5%2044.6ZM22.2%2041.8L2.7%2037.0L4.1%2032.7L22.7%2040.2ZM23.8%2037.6L5.3%2029.8L7.4%2025.7L24.5%2036.1ZM26.0%2033.6L9.0%2023.1L11.7%2019.3L27.0%2032.3ZM28.9%2030.1L13.7%2017.0L17.0%2013.7L30.1%2028.9ZM32.3%2027.0L19.3%2011.7L23.1%209.0L33.6%2026.0ZM36.1%2024.5L25.7%207.4L29.8%205.3L37.6%2023.8ZM40.2%2022.7L32.7%204.1L37.0%202.7L41.8%2022.2ZM44.6%2021.5L40.1%202.0L44.6%201.2L46.3%2021.2Z%27%20fill%3D%27%2308456B%27%2F%3E%3C%2Fsvg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Lock screen: the data stays encrypted until the right password is typed -->
+  <div id="lock" class="lock">
+    <div class="lock-card">
+      <div class="wordmark wordmark-lg" role="img" aria-label="factor">fact<svg class="sun-o" viewBox="0 0 100 100" aria-hidden="true"><path d="M49.1 21.0L47.7 1.0L52.3 1.0L50.9 21.0ZM53.7 21.2L55.4 1.2L59.9 2.0L55.4 21.5ZM58.2 22.2L63.0 2.7L67.3 4.1L59.8 22.7ZM62.4 23.8L70.2 5.3L74.3 7.4L63.9 24.5ZM66.4 26.0L76.9 9.0L80.7 11.7L67.7 27.0ZM69.9 28.9L83.0 13.7L86.3 17.0L71.1 30.1ZM73.0 32.3L88.3 19.3L91.0 23.1L74.0 33.6ZM75.5 36.1L92.6 25.7L94.7 29.8L76.2 37.6ZM77.3 40.2L95.9 32.7L97.3 37.0L77.8 41.8ZM78.5 44.6L98.0 40.1L98.8 44.6L78.8 46.3ZM79.0 49.1L99.0 47.7L99.0 52.3L79.0 50.9ZM78.8 53.7L98.8 55.4L98.0 59.9L78.5 55.4ZM77.8 58.2L97.3 63.0L95.9 67.3L77.3 59.8ZM76.2 62.4L94.7 70.2L92.6 74.3L75.5 63.9ZM74.0 66.4L91.0 76.9L88.3 80.7L73.0 67.7ZM71.1 69.9L86.3 83.0L83.0 86.3L69.9 71.1ZM67.7 73.0L80.7 88.3L76.9 91.0L66.4 74.0ZM63.9 75.5L74.3 92.6L70.2 94.7L62.4 76.2ZM59.8 77.3L67.3 95.9L63.0 97.3L58.2 77.8ZM55.4 78.5L59.9 98.0L55.4 98.8L53.7 78.8ZM50.9 79.0L52.3 99.0L47.7 99.0L49.1 79.0ZM46.3 78.8L44.6 98.8L40.1 98.0L44.6 78.5ZM41.8 77.8L37.0 97.3L32.7 95.9L40.2 77.3ZM37.6 76.2L29.8 94.7L25.7 92.6L36.1 75.5ZM33.6 74.0L23.1 91.0L19.3 88.3L32.3 73.0ZM30.1 71.1L17.0 86.3L13.7 83.0L28.9 69.9ZM27.0 67.7L11.7 80.7L9.0 76.9L26.0 66.4ZM24.5 63.9L7.4 74.3L5.3 70.2L23.8 62.4ZM22.7 59.8L4.1 67.3L2.7 63.0L22.2 58.2ZM21.5 55.4L2.0 59.9L1.2 55.4L21.2 53.7ZM21.0 50.9L1.0 52.3L1.0 47.7L21.0 49.1ZM21.2 46.3L1.2 44.6L2.0 40.1L21.5 44.6ZM22.2 41.8L2.7 37.0L4.1 32.7L22.7 40.2ZM23.8 37.6L5.3 29.8L7.4 25.7L24.5 36.1ZM26.0 33.6L9.0 23.1L11.7 19.3L27.0 32.3ZM28.9 30.1L13.7 17.0L17.0 13.7L30.1 28.9ZM32.3 27.0L19.3 11.7L23.1 9.0L33.6 26.0ZM36.1 24.5L25.7 7.4L29.8 5.3L37.6 23.8ZM40.2 22.7L32.7 4.1L37.0 2.7L41.8 22.2ZM44.6 21.5L40.1 2.0L44.6 1.2L46.3 21.2Z"/></svg>r</div>
+      <h1>Investor Database</h1>
+      <p class="lock-sub">This page is locked. Enter the password to open it.</p>
+      <form id="lockForm" class="lock-form" autocomplete="on">
+        <label class="sr-only" for="pw">Password</label>
+        <input id="pw" name="password" type="password" autocomplete="current-password" placeholder="Password" required spellcheck="false" autocapitalize="off">
+        <button type="submit" id="unlockBtn" class="btn-primary">
+          <span class="btn-label">Unlock</span>
+          <span class="spinner" aria-hidden="true"></span>
+        </button>
+      </form>
+      <p id="lockErr" class="lock-err" role="alert" aria-live="polite"></p>
+      <p class="lock-fine">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2M3.5 7h9v7h-9z"/></svg>
+        Encrypted. The data opens only in your browser and is never sent anywhere.
+      </p>
+    </div>
+  </div>
+
+  <!-- The dashboard (filled in after unlock) -->
+  <div id="app" class="app" hidden>
+    <aside id="sidebar" class="sidebar" aria-label="Search and filters">
+      <div class="brand">
+        <div>
+          <div class="wordmark" role="img" aria-label="factor">fact<svg class="sun-o" viewBox="0 0 100 100" aria-hidden="true"><path d="M49.1 21.0L47.7 1.0L52.3 1.0L50.9 21.0ZM53.7 21.2L55.4 1.2L59.9 2.0L55.4 21.5ZM58.2 22.2L63.0 2.7L67.3 4.1L59.8 22.7ZM62.4 23.8L70.2 5.3L74.3 7.4L63.9 24.5ZM66.4 26.0L76.9 9.0L80.7 11.7L67.7 27.0ZM69.9 28.9L83.0 13.7L86.3 17.0L71.1 30.1ZM73.0 32.3L88.3 19.3L91.0 23.1L74.0 33.6ZM75.5 36.1L92.6 25.7L94.7 29.8L76.2 37.6ZM77.3 40.2L95.9 32.7L97.3 37.0L77.8 41.8ZM78.5 44.6L98.0 40.1L98.8 44.6L78.8 46.3ZM79.0 49.1L99.0 47.7L99.0 52.3L79.0 50.9ZM78.8 53.7L98.8 55.4L98.0 59.9L78.5 55.4ZM77.8 58.2L97.3 63.0L95.9 67.3L77.3 59.8ZM76.2 62.4L94.7 70.2L92.6 74.3L75.5 63.9ZM74.0 66.4L91.0 76.9L88.3 80.7L73.0 67.7ZM71.1 69.9L86.3 83.0L83.0 86.3L69.9 71.1ZM67.7 73.0L80.7 88.3L76.9 91.0L66.4 74.0ZM63.9 75.5L74.3 92.6L70.2 94.7L62.4 76.2ZM59.8 77.3L67.3 95.9L63.0 97.3L58.2 77.8ZM55.4 78.5L59.9 98.0L55.4 98.8L53.7 78.8ZM50.9 79.0L52.3 99.0L47.7 99.0L49.1 79.0ZM46.3 78.8L44.6 98.8L40.1 98.0L44.6 78.5ZM41.8 77.8L37.0 97.3L32.7 95.9L40.2 77.3ZM37.6 76.2L29.8 94.7L25.7 92.6L36.1 75.5ZM33.6 74.0L23.1 91.0L19.3 88.3L32.3 73.0ZM30.1 71.1L17.0 86.3L13.7 83.0L28.9 69.9ZM27.0 67.7L11.7 80.7L9.0 76.9L26.0 66.4ZM24.5 63.9L7.4 74.3L5.3 70.2L23.8 62.4ZM22.7 59.8L4.1 67.3L2.7 63.0L22.2 58.2ZM21.5 55.4L2.0 59.9L1.2 55.4L21.2 53.7ZM21.0 50.9L1.0 52.3L1.0 47.7L21.0 49.1ZM21.2 46.3L1.2 44.6L2.0 40.1L21.5 44.6ZM22.2 41.8L2.7 37.0L4.1 32.7L22.7 40.2ZM23.8 37.6L5.3 29.8L7.4 25.7L24.5 36.1ZM26.0 33.6L9.0 23.1L11.7 19.3L27.0 32.3ZM28.9 30.1L13.7 17.0L17.0 13.7L30.1 28.9ZM32.3 27.0L19.3 11.7L23.1 9.0L33.6 26.0ZM36.1 24.5L25.7 7.4L29.8 5.3L37.6 23.8ZM40.2 22.7L32.7 4.1L37.0 2.7L41.8 22.2ZM44.6 21.5L40.1 2.0L44.6 1.2L46.3 21.2Z"/></svg>r</div>
+          <div class="brand-sub">Investor Database</div>
+        </div>
+        <button class="icon-btn sidebar-close" id="sidebarClose" aria-label="Close filters">
+          <svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+        </button>
+      </div>
+
+      <div class="search">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>
+        <input id="search" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-label="Search">
+        <kbd class="kbd" aria-hidden="true">/</kbd>
+      </div>
+
+      <div class="filters-head">
+        <span>Filters</span>
+        <button id="clearAll" class="text-btn" hidden>Clear all</button>
+      </div>
+      <div id="filters" class="filters"></div>
+
+      <div class="sidebar-foot">
+        <button id="helpBtn" class="help-btn">
+          <span class="help-q" aria-hidden="true">?</span>
+          <span>Help &amp; FAQ</span>
+        </button>
+        <div id="asOf" class="as-of"></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button id="sidebarOpen" class="pill-btn filters-open" aria-label="Show filters">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M4.5 8h7M7 12h2"/></svg>
+          <span>Filters</span><span id="filterCount" class="count-badge" hidden></span>
+        </button>
+        <div class="segmented" role="tablist" aria-label="Table">
+          <span class="seg-thumb" aria-hidden="true"></span>
+          <button role="tab" data-view="firms" aria-selected="true">Firms</button>
+          <button role="tab" data-view="contacts" aria-selected="false">Contacts</button>
+          <button role="tab" data-view="deals" aria-selected="false">Deals</button>
+        </div>
+        <div class="spacer"></div>
+        <div class="col-wrap">
+          <button id="colsBtn" class="pill-btn" aria-haspopup="true" aria-expanded="false">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3h11v10h-11zM6.2 3v10M9.8 3v10"/></svg>
+            <span>Columns</span>
+          </button>
+          <div id="colsPop" class="popover" hidden></div>
+        </div>
+        <button id="lockBtn" class="pill-btn" title="Lock the page now">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2M3.5 7h9v7h-9z"/></svg>
+          <span>Lock</span>
+        </button>
+      </header>
+
+      <section id="stats" class="stats" aria-label="Summary"></section>
+      <div id="chips" class="chips" aria-label="Active filters"></div>
+
+      <div class="table-card">
+        <div id="tableScroll" class="table-scroll">
+          <table id="grid" class="grid">
+            <colgroup id="cols"></colgroup>
+            <thead id="thead"></thead>
+            <tbody id="tbody"></tbody>
+          </table>
+          <div id="sentinel" class="sentinel"></div>
+          <div id="empty" class="empty" hidden>
+            <p class="empty-title">No matches</p>
+            <p class="empty-sub">Try fewer filters or a different search.</p>
+            <button id="emptyClear" class="btn-secondary">Clear filters</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <div id="scrim" class="scrim"></div>
+
+    <aside id="sheet" class="sheet" aria-hidden="true" aria-label="Details">
+      <div class="sheet-bar">
+        <button id="sheetBack" class="text-btn back-btn" hidden>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg>Back
+        </button>
+        <div class="spacer"></div>
+        <button id="sheetClose" class="icon-btn" aria-label="Close">
+          <svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+        </button>
+      </div>
+      <div id="sheetBody" class="sheet-body"></div>
+    </aside>
+
+    <aside id="help" class="sheet help-sheet" aria-hidden="true" aria-label="Help and FAQ">
+      <div class="sheet-bar">
+        <h2 class="sheet-title">Help &amp; FAQ</h2>
+        <div class="spacer"></div>
+        <button id="helpClose" class="icon-btn" aria-label="Close help">
+          <svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+        </button>
+      </div>
+      <div class="help-search search">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>
+        <input id="helpSearch" type="search" placeholder="Search terms" autocomplete="off" aria-label="Search help">
+      </div>
+      <div id="helpBody" class="sheet-body help-body"></div>
+    </aside>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
